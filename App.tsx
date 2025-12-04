@@ -16,8 +16,25 @@ import { Loader } from './components/Loader';
 import { MetricCard } from './components/MetricCard';
 import { Visualizations } from './components/Visualizations';
 
+const THEME_STORAGE_KEY = 'accessibilityMode';
+const HIGH_CONTRAST_MODES = new Set<AccessibilityMode>([
+  AccessibilityMode.PROTANOPIA,
+  AccessibilityMode.DEUTERANOPIA,
+  AccessibilityMode.TRITANOPIA,
+  AccessibilityMode.ACHROMATOPSIA,
+]);
+
+const getStoredMode = (): AccessibilityMode => {
+  if (typeof window === 'undefined') return AccessibilityMode.STANDARD;
+
+  const storedMode = localStorage.getItem(THEME_STORAGE_KEY) as AccessibilityMode | null;
+  return storedMode && Object.values(AccessibilityMode).includes(storedMode)
+    ? storedMode
+    : AccessibilityMode.STANDARD;
+};
+
 const App: React.FC = () => {
-  const [mode, setMode] = useState<AccessibilityMode>(AccessibilityMode.STANDARD);
+  const [mode, setMode] = useState<AccessibilityMode>(getStoredMode);
   const [inputMode, setInputMode] = useState<'write' | 'demo'>('write');
   const [inputText, setInputText] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -26,12 +43,21 @@ const App: React.FC = () => {
   const currentTheme: ThemeColors = THEMES[mode];
 
   useEffect(() => {
-    // Pre-load standard mode class on body
-    if (mode === AccessibilityMode.DARK_MODE) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    const root = document.documentElement;
+    const theme = THEMES[mode];
+
+    root.classList.toggle('dark', mode === AccessibilityMode.DARK_MODE);
+    root.classList.toggle('high-contrast', HIGH_CONTRAST_MODES.has(mode));
+    root.dataset.accessibilityMode = mode;
+
+    root.style.setProperty('--theme-accent', theme.accent);
+    root.style.setProperty('--theme-text-primary', theme.textPrimary);
+    root.style.setProperty('--theme-text-secondary', theme.textSecondary);
+    root.style.setProperty('--theme-success', theme.success);
+    root.style.setProperty('--theme-warning', theme.warning);
+    root.style.setProperty('--theme-danger', theme.danger);
+
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
   }, [mode]);
 
   const handleAnalyze = async () => {
