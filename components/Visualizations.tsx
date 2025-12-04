@@ -37,9 +37,9 @@ export const Visualizations: React.FC<VizProps> = ({ metrics, theme, completenes
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
       {/* Completeness Donut (CSS Conic Gradient) */}
-      <div className={`${theme.cardBg} p-6 rounded-xl shadow-sm border border-opacity-10 border-gray-400 flex flex-col`}>
+      <div className={`${theme.cardBg} p-6 rounded-xl shadow-sm border border-opacity-10 border-gray-400 flex flex-col`} role="img" aria-label={`Estado de divulgación: ${completeCount} completos, ${partialCount} parciales y ${missingCount} faltantes`} tabIndex={0}>
         <h3 className={`text-lg font-semibold mb-6 ${theme.textPrimary}`}>Estado de Divulgación</h3>
-        
+
         <div className="flex-grow flex items-center justify-center">
           <div className="relative w-48 h-48 rounded-full flex items-center justify-center shadow-inner"
                style={{
@@ -74,12 +74,12 @@ export const Visualizations: React.FC<VizProps> = ({ metrics, theme, completenes
       </div>
 
       {/* Category Bar Chart (HTML/CSS) */}
-      <div className={`${theme.cardBg} p-6 rounded-xl shadow-sm border border-opacity-10 border-gray-400`}>
+      <div className={`${theme.cardBg} p-6 rounded-xl shadow-sm border border-opacity-10 border-gray-400`} role="list" aria-label="Distribución de métricas por categoría" tabIndex={0}>
         <h3 className={`text-lg font-semibold mb-6 ${theme.textPrimary}`}>Métricas por Categoría</h3>
-        
+
         <div className="space-y-4 overflow-y-auto max-h-[300px] pr-2">
           {categoryData.map((cat, idx) => (
-            <div key={idx} className="w-full">
+            <div key={idx} className="w-full" role="listitem" aria-label={`${cat.name}: ${cat.count} métricas`}>
               <div className="flex justify-between text-xs mb-1">
                 <span className={`font-medium truncate pr-2 ${theme.textPrimary}`} title={cat.name}>
                   {cat.name}

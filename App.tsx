@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Eye, 
   Leaf, 
@@ -18,10 +18,16 @@ import { Visualizations } from './components/Visualizations';
 
 const App: React.FC = () => {
   const [mode, setMode] = useState<AccessibilityMode>(AccessibilityMode.STANDARD);
+  const [modeMenuOpen, setModeMenuOpen] = useState<boolean>(false);
   const [inputMode, setInputMode] = useState<'write' | 'demo'>('write');
   const [inputText, setInputText] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+
+  const resultsRef = useRef<HTMLHeadingElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const modeMenuRef = useRef<HTMLDivElement | null>(null);
+  const modeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const currentTheme: ThemeColors = THEMES[mode];
 
@@ -33,6 +39,45 @@ const App: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
   }, [mode]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        modeMenuOpen &&
+        modeMenuRef.current &&
+        !modeMenuRef.current.contains(event.target as Node) &&
+        modeButtonRef.current &&
+        !modeButtonRef.current.contains(event.target as Node)
+      ) {
+        setModeMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setModeMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [modeMenuOpen]);
+
+  useEffect(() => {
+    if (result && !loading && resultsRef.current) {
+      resultsRef.current.focus();
+    }
+  }, [result, loading]);
+
+  useEffect(() => {
+    if (!result && !loading && inputMode === 'write' && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [result, loading, inputMode]);
 
   const handleAnalyze = async () => {
     if (!inputText.trim() && inputMode === 'write') return;
@@ -50,8 +95,17 @@ const App: React.FC = () => {
     }
   };
 
+  const handleReset = () => {
+    setResult(null);
+    setInputText('');
+    setInputMode('write');
+    setModeMenuOpen(false);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
   const handleModeChange = (newMode: AccessibilityMode) => {
     setMode(newMode);
+    setModeMenuOpen(false);
   };
 
   return (
@@ -70,26 +124,40 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-4">
-            <div className="relative group">
-              <button 
+            <div className="relative" ref={modeMenuRef}>
+              <button
+                ref={modeButtonRef}
                 className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium ${currentTheme.textSecondary} hover:bg-black/5 dark:hover:bg-white/5 transition-colors`}
-                aria-label="Change Accessibility Mode"
+                aria-label="Cambiar modo de accesibilidad"
+                aria-haspopup="menu"
+                aria-expanded={modeMenuOpen}
+                aria-controls="mode-menu"
+                onClick={() => setModeMenuOpen((prev) => !prev)}
               >
                 <Eye size={18} />
                 <span className="hidden md:inline">{mode}</span>
               </button>
               {/* Dropdown for accessibility */}
-              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-md shadow-lg border border-gray-100 dark:border-gray-700 py-1 hidden group-hover:block overflow-hidden z-50">
-                {Object.values(AccessibilityMode).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => handleModeChange(m)}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700"
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
+              {modeMenuOpen && (
+                <div
+                  id="mode-menu"
+                  role="menu"
+                  aria-label="Seleccionar modo de accesibilidad"
+                  className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-md shadow-lg border border-gray-100 dark:border-gray-700 py-1 overflow-hidden z-50"
+                >
+                  {Object.values(AccessibilityMode).map((m) => (
+                    <button
+                      key={m}
+                      role="menuitem"
+                      onClick={() => handleModeChange(m)}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700"
+                      aria-label={`Cambiar a modo ${m}`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -111,12 +179,16 @@ const App: React.FC = () => {
               <button
                 onClick={() => setInputMode('write')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${inputMode === 'write' ? `${currentTheme.accent} text-white shadow` : `${currentTheme.textSecondary}`}`}
+                aria-pressed={inputMode === 'write'}
+                aria-label="Redactar y pegar mi propio reporte"
               >
                 Escribir Reporte
               </button>
               <button
                 onClick={() => setInputMode('demo')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${inputMode === 'demo' ? `${currentTheme.accent} text-white shadow` : `${currentTheme.textSecondary}`}`}
+                aria-pressed={inputMode === 'demo'}
+                aria-label="Usar un reporte de demostración"
               >
                 Probar Demo
               </button>
@@ -125,14 +197,22 @@ const App: React.FC = () => {
             <div className={`w-full max-w-2xl mx-auto ${currentTheme.cardBg} p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 transition-all`}>
                {inputMode === 'write' ? (
                  <textarea
+                   id="sasb-input"
+                   ref={inputRef}
                    value={inputText}
                    onChange={(e) => setInputText(e.target.value)}
                    placeholder="Pega aquí el borrador de tu reporte SASB o tus métricas ESG..."
                    className={`w-full h-48 p-4 rounded-lg border bg-transparent focus:ring-2 focus:ring-offset-0 outline-none resize-none transition-all ${currentTheme.textPrimary} border-gray-300 dark:border-gray-600`}
                    style={{ ['--tw-ring-color' as any]: currentTheme.success }}
+                   aria-label="Campo de texto para pegar o escribir el reporte SASB"
+                   aria-describedby="sasb-input-help"
                  />
                ) : (
-                 <div className={`w-full h-48 p-4 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center text-center`}>
+                 <div
+                   className={`w-full h-48 p-4 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center text-center`}
+                   role="status"
+                   aria-live="polite"
+                 >
                    <Info size={32} className={`mb-2 ${currentTheme.textSecondary}`} />
                    <p className={`text-sm ${currentTheme.textSecondary}`}>
                      Se utilizará un reporte de ejemplo del sector Tecnología y Comunicaciones.
@@ -142,11 +222,17 @@ const App: React.FC = () => {
                    </p>
                  </div>
                )}
-               
+
+               <p id="sasb-input-help" className={`mt-2 text-sm ${currentTheme.textSecondary}`}>
+                 Añade el texto del reporte o usa la demo. El botón de analizar se habilita con al menos 10 caracteres.
+               </p>
+
                <button
                  onClick={handleAnalyze}
                  disabled={inputMode === 'write' && inputText.length < 10}
                  className={`w-full mt-4 py-3 rounded-lg font-bold text-white flex items-center justify-center space-x-2 transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${currentTheme.accent}`}
+                 aria-label="Analizar el impacto del reporte cargado"
+                 aria-disabled={inputMode === 'write' && inputText.length < 10}
                >
                  <RefreshCcw size={18} />
                  <span>Analizar Impacto</span>
@@ -168,15 +254,27 @@ const App: React.FC = () => {
 
         {/* Loading State */}
         {loading && (
-          <div className="flex flex-col items-center justify-center min-h-[400px]">
+          <div className="flex flex-col items-center justify-center min-h-[400px]" role="status" aria-live="assertive">
              <Loader color={currentTheme.success} />
+             <p className={`mt-4 text-sm ${currentTheme.textSecondary}`}>
+               Analizando el reporte y preparando resultados.
+             </p>
           </div>
         )}
 
         {/* Results Dashboard */}
         {result && !loading && (
-           <div className="animate-fade-in-up">
-             
+           <div className="animate-fade-in-up" role="region" aria-label="Resultados del análisis">
+
+             <h2
+               ref={resultsRef}
+               tabIndex={-1}
+               className={`sr-only`}
+               aria-live="polite"
+             >
+               Resultados listos para su revisión
+             </h2>
+
              {/* Top Bar Stats */}
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 <div className={`${currentTheme.cardBg} p-4 rounded-xl shadow-sm border-l-4`} style={{ borderColor: currentTheme.success }}>
@@ -234,9 +332,10 @@ const App: React.FC = () => {
              </div>
 
              <div className="flex justify-center pb-12">
-                <button 
-                  onClick={() => { setResult(null); setInputText(''); setInputMode('write'); }}
+                <button
+                  onClick={handleReset}
                   className={`flex items-center space-x-2 px-6 py-3 rounded-full border-2 font-medium transition-all hover:bg-opacity-5 ${currentTheme.textPrimary} border-current`}
+                  aria-label="Analizar otro reporte desde el inicio"
                 >
                    <UploadCloud size={18} />
                    <span>Analizar otro reporte</span>
