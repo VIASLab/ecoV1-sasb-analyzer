@@ -25,11 +25,13 @@ export const THEMES: Record<AccessibilityMode, ThemeColors> = {
     cardBg: 'bg-white',
     textPrimary: 'text-emerald-950',
     textSecondary: 'text-emerald-700',
-    accent: 'bg-emerald-600',
-    success: '#10B981', // emerald-500
-    warning: '#F59E0B', // amber-500
-    danger: '#EF4444',  // red-500
-    chartColors: ['#059669', '#34D399', '#6EE7B7', '#A7F3D0'],
+    accent: 'bg-emerald-700',
+    accentColor: '#047857', // emerald-700
+    success: '#0F766E', // teal-700 for higher contrast
+    warning: '#B45309', // amber-700
+    danger: '#B91C1C',  // red-700
+    focus: '#1D4ED8', // blue-700
+    chartColors: ['#065F46', '#16A34A', '#2563EB', '#7C3AED'],
   },
   [AccessibilityMode.DARK_MODE]: {
     background: 'bg-slate-950',
@@ -37,53 +39,63 @@ export const THEMES: Record<AccessibilityMode, ThemeColors> = {
     textPrimary: 'text-slate-100',
     textSecondary: 'text-slate-400',
     accent: 'bg-emerald-500',
-    success: '#34D399',
-    warning: '#FBBF24',
-    danger: '#F87171',
-    chartColors: ['#10B981', '#3B82F6', '#8B5CF6', '#F472B6'],
+    accentColor: '#10B981',
+    success: '#22D3EE',
+    warning: '#F59E0B',
+    danger: '#FB7185',
+    focus: '#7DD3FC',
+    chartColors: ['#22D3EE', '#67E8F9', '#F9A8D4', '#C084FC'],
   },
   [AccessibilityMode.PROTANOPIA]: {
     background: 'bg-gray-50',
     cardBg: 'bg-white',
     textPrimary: 'text-gray-900',
     textSecondary: 'text-gray-600',
-    accent: 'bg-blue-600',
-    success: '#2D66C9', // Blueish for green
-    warning: '#DDAA33', // Gold
-    danger: '#A89010',  // Olive/Dark Yellow instead of red
-    chartColors: ['#2D66C9', '#DDAA33', '#555555', '#BBBBBB'],
+    accent: 'bg-blue-700',
+    accentColor: '#1D4ED8',
+    success: '#1E40AF', // Strong blue with high contrast
+    warning: '#EA580C', // Orange for distinction
+    danger: '#7C3AED',  // Purple to avoid red-green confusion
+    focus: '#4338CA',
+    chartColors: ['#1D4ED8', '#7C3AED', '#EA580C', '#111827'],
   },
   [AccessibilityMode.DEUTERANOPIA]: {
     background: 'bg-gray-50',
     cardBg: 'bg-white',
     textPrimary: 'text-gray-900',
     textSecondary: 'text-gray-600',
-    accent: 'bg-blue-600',
-    success: '#2060C0', 
-    warning: '#E0B020',
-    danger: '#908010',
-    chartColors: ['#2060C0', '#E0B020', '#707070', '#C0C0C0'],
+    accent: 'bg-cyan-700',
+    accentColor: '#0E7490',
+    success: '#155E75',
+    warning: '#BE185D',
+    danger: '#3F6212',
+    focus: '#0EA5E9',
+    chartColors: ['#0E7490', '#BE185D', '#3F6212', '#312E81'],
   },
   [AccessibilityMode.TRITANOPIA]: {
     background: 'bg-gray-50',
     cardBg: 'bg-white',
     textPrimary: 'text-gray-900',
     textSecondary: 'text-gray-600',
-    accent: 'bg-teal-600',
-    success: '#00AAAA', // Teal
-    warning: '#FFC0CB', // Pinkish
-    danger: '#CC3333',  // Red is okay usually
-    chartColors: ['#00AAAA', '#FFC0CB', '#666666', '#DDDDDD'],
+    accent: 'bg-amber-700',
+    accentColor: '#B45309',
+    success: '#7C3AED',
+    warning: '#0F172A',
+    danger: '#DC2626',
+    focus: '#F59E0B',
+    chartColors: ['#B45309', '#0F172A', '#7C3AED', '#DC2626'],
   },
   [AccessibilityMode.ACHROMATOPSIA]: {
     background: 'bg-gray-100',
     cardBg: 'bg-white',
     textPrimary: 'text-black',
     textSecondary: 'text-gray-600',
-    accent: 'bg-gray-800',
-    success: '#666666',
-    warning: '#AAAAAA',
-    danger: '#333333',
-    chartColors: ['#000000', '#555555', '#AAAAAA', '#DDDDDD'],
+    accent: 'bg-gray-900',
+    accentColor: '#111827',
+    success: '#111827',
+    warning: '#4B5563',
+    danger: '#000000',
+    focus: '#111827',
+    chartColors: ['#000000', '#4B5563', '#6B7280', '#D1D5DB'],
   }
 };
