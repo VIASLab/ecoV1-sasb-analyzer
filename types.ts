@@ -37,8 +37,10 @@ export interface ThemeColors {
   textPrimary: string;
   textSecondary: string;
   accent: string;
+  accentColor: string;
   success: string;
   warning: string;
   danger: string;
+  focus: string;
   chartColors: string[];
 }
